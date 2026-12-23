@@ -1,73 +1,97 @@
 # Enterprise Knowledge Intelligence Assistant (RAG)
 
-An AI-powered assistant that lets employees ask questions in natural language and get answers grounded in internal company documents (PDF, DOCX, TXT, MD).
+An AI-powered assistant that allows employees to ask questions in natural language and receive accurate answers based on internal company documents (PDF, DOCX, TXT, MD).
 
-## How it works (RAG pipeline)
+## Live Demo
 
-1. **Load** documents from the `data/` folder (PDF, Word, text/markdown).
-2. **Chunk** each document into overlapping pieces (so context isn't lost at boundaries).
-3. **Embed** each chunk into a vector using a local `sentence-transformers` model.
-4. **Store** vectors in a persistent **ChromaDB** collection on disk.
-5. **Retrieve** the top-k most similar chunks for a user's question.
-6. **Generate** an answer with an LLM, using *only* the retrieved chunks as context, and cite sources.
+**Try the deployed application:**  
+https://enterpriseknowledgeassistant-vx3hroyikopebxb96o94sg.streamlit.app/
 
-This is "Retrieval-Augmented Generation": the model answers based on your documents, not just its training data.
+## How It Works (RAG Pipeline)
 
-## Project structure
+1. **Load:** Load documents from the `data/` folder (PDF, Word, text, and Markdown).
+2. **Chunk:** Split documents into smaller overlapping pieces to preserve context.
+3. **Embed:** Convert each chunk into a numerical vector using a local Sentence Transformers model.
+4. **Store:** Store the vectors in a persistent ChromaDB collection.
+5. **Retrieve:** Find the top-k most relevant document chunks for the user's question.
+6. **Generate:** Use an LLM to generate answers based on the retrieved content, with source citations.
 
-```
+This process is called **Retrieval-Augmented Generation (RAG)**. It helps the model answer questions using the provided documents rather than relying only on its pre-trained knowledge.
+
+## Project Structure
+
+```text
 enterprise-knowledge-assistant/
-├── app.py               # Streamlit chat UI (upload, index, ask)
-├── rag.py               # RAG logic: load -> chunk -> embed -> retrieve -> answer
+├── app.py               # Streamlit chat interface
+├── rag.py               # RAG pipeline implementation
 ├── requirements.txt     # Python dependencies
 ├── .env.example         # Environment variable template
-├── data/                # Put your company documents here
+├── data/                # Company documents
 │   └── sample_hr_policy.md
-└── chroma_db/           # Persistent vector index (created after indexing)
+└── chroma_db/           # Persistent vector database
 ```
 
 ## Setup (Windows / PowerShell)
 
+Clone the repository:
+
 ```powershell
-cd "enterprise-knowledge-assistant"
+git clone https://github.com/pranathi-vnr/Enterprise_Knowledge_Assistant.git
+cd Enterprise_Knowledge_Assistant
+```
+
+Create and activate a virtual environment:
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```powershell
 pip install -r requirements.txt
 ```
 
-Configure the LLM:
+### Configure Environment Variables
+
+Copy the example environment file:
 
 ```powershell
 copy .env.example .env
-# then edit .env and set OPENAI_API_KEY (and optionally OPENAI_BASE_URL / OPENAI_MODEL)
 ```
 
-> The LLM call uses the OpenAI-compatible API format, so you can point `OPENAI_BASE_URL` to any compatible provider (OpenAI, Azure OpenAI-compatible endpoints, local servers like Ollama/vLLM with an OpenAI-compatible API, etc.).
+Edit `.env` and provide your Groq API key and model configuration.
 
-## Run
+## Run the Application
 
 ```powershell
 streamlit run app.py
 ```
 
-Then:
-1. Upload documents in the sidebar (or drop files into `data/`).
-2. Click **Build / Rebuild Index**.
-3. Ask a question in the chat box.
+Open the local URL displayed in your terminal.
 
-## Key libraries
+## How to Use
 
-- **streamlit** – simple web UI.
-- **chromadb** – local vector database (persistent).
-- **sentence-transformers** – local text embeddings (`all-MiniLM-L6-v2` by default).
-- **pypdf / python-docx** – extract text from PDF and Word files.
-- **openai** – LLM client (OpenAI-compatible).
-- **python-dotenv** – load `.env` config.
+1. Upload documents using the sidebar or place them in the `data/` folder.
+2. Build or rebuild the document index.
+3. Enter your question in the chat interface.
+4. Receive answers based on the retrieved document content with source references.
 
-## Notes / next steps
+## Key Libraries
 
-- **Better chunking:** swap the character-based splitter for a token-aware splitter (e.g., `tiktoken`) for more consistent chunk sizes.
-- **Auth & access control:** add SSO and per-document permissions before exposing real internal data.
-- **Hybrid search:** combine vector search with keyword/BM25 for exact terms (policy numbers, IDs).
-- **Evaluation:** keep a small set of Q&A pairs to measure answer quality as documents change.
-- **More formats:** add loaders for PPTX, HTML, Confluence/SharePoint connectors.
+- **Streamlit:** Web-based user interface.
+- **ChromaDB:** Persistent vector database.
+- **Sentence Transformers:** Generates document embeddings using `all-MiniLM-L6-v2`.
+- **PyPDF / python-docx:** Extracts text from PDF and Word documents.
+- **OpenAI:** LLM client supporting OpenAI-compatible APIs.
+- **Groq:** Provides the LLM inference API.
+- **Python-dotenv:** Loads environment variables from `.env`.
+
+## Future Improvements
+
+- **Better Chunking:** Implement token-aware chunking for more consistent context sizes.
+- **Authentication & Access Control:** Add SSO and document-level permissions.
+- **Hybrid Search:** Combine vector search with keyword-based retrieval (BM25).
+- **Evaluation:** Measure answer quality using a predefined set of questions and answers.
+- **More Document Formats:** Support PPTX, HTML, Confluence, and SharePoint integrations.
