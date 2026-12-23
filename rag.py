@@ -26,6 +26,10 @@ from pypdf import PdfReader
 
 # Load variables from a .env file if present (API keys, model names, etc.)
 load_dotenv()
+try:
+    secrets = st.secrets
+except Exception:
+    secrets = {}
 
 # ---- Configuration (overridable via environment variables) ----
 CHROMA_DIR = os.getenv("CHROMA_DIR", "./chroma_db")
